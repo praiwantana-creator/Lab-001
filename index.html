@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Labs001 Hub" />
+  <meta name="labs001-version" content="1.1.0-sell-support" />
   <title>Labs001 AI Trade Hub</title>
   <style>
     :root {
@@ -95,6 +96,19 @@
       cursor: pointer;
     }
     .segmented button.active { background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .side-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .side-btn {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .side-btn.buy.active { border-color: var(--green); background: rgba(22, 163, 74, 0.14); color: var(--green); }
+    .side-btn.sell.active { border-color: var(--red); background: rgba(220, 38, 38, 0.14); color: var(--red); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea {
@@ -208,6 +222,11 @@
         </div>
 
         <div id="ptsPanel">
+          <label>ฝั่งที่ต้องการเทรด</label>
+          <div class="side-toggle">
+            <button type="button" id="ptsBuyBtn" class="side-btn buy active" onclick="setManualSide('Buy')">BUY (ขาขึ้น)</button>
+            <button type="button" id="ptsSellBtn" class="side-btn sell" onclick="setManualSide('Sell')">SELL (ขาลง)</button>
+          </div>
           <label>ระยะ Stop Loss (จุด / Points)</label>
           <input type="number" id="slPtsInput" value="400" min="1" step="1" oninput="recalc()" />
           <div class="presets" id="slPresets" style="margin-top:8px;"></div>
@@ -221,7 +240,7 @@
             </div>
             <div>
               <label>ราคา Stop Loss (SL Price)</label>
-              <input type="number" id="slPriceInput" step="any" placeholder="เช่น 2645.00" oninput="recalc()" />
+              <input type="number" id="slPriceInput" step="any" placeholder="Sell: สูงกว่าราคาเข้า" oninput="recalc()" />
             </div>
           </div>
         </div>
@@ -335,12 +354,14 @@
     let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
       assetId: 'XAUUSD',
       mode: 'pts',
+      manualSide: 'Buy',
       balance: 100000,
       hwm: 100000,
       trades: [],
       chats: [{ role: 'ai', text: 'พร้อมช่วยตรวจความเสี่ยงและทบทวนพอร์ต Labs001 ครับ' }],
       apiKey: ''
     };
+    if (!state.manualSide) state.manualSide = 'Buy';
 
     let lastCalc = { side: 'Buy', slPts: 400, lot: 0.5, note: '' };
 
@@ -363,6 +384,14 @@
       document.getElementById('modePriceBtn').classList.toggle('active', mode === 'price');
       document.getElementById('ptsPanel').classList.toggle('hidden', mode !== 'pts');
       document.getElementById('pricePanel').classList.toggle('hidden', mode !== 'price');
+      saveState();
+      recalc();
+    }
+
+    function setManualSide(side) {
+      state.manualSide = side === 'Sell' ? 'Sell' : 'Buy';
+      document.getElementById('ptsBuyBtn').classList.toggle('active', state.manualSide === 'Buy');
+      document.getElementById('ptsSellBtn').classList.toggle('active', state.manualSide === 'Sell');
       saveState();
       recalc();
     }
@@ -416,10 +445,10 @@
       const rr = Math.max(0.1, Number(document.getElementById('rrInput').value) || 1.5);
       const reward = risk * rr;
 
-      let side = 'Buy';
+      let side = state.manualSide || 'Buy';
       let slPts = Math.max(1, Number(document.getElementById('slPtsInput').value) || 1);
-      let tpText = `${(slPts * rr).toFixed(0)} จุด`;
-      let note = '';
+      let tpText = `${side === 'Sell' ? '-' : '+'}${(slPts * rr).toFixed(0)} จุด`;
+      let note = `${side} ${slPts.toFixed(0)} pts`;
 
       if (state.mode === 'price') {
         const entry = Number(document.getElementById('entryInput').value);
@@ -431,7 +460,7 @@
           slPts = Math.max(1, diff * scale);
           const tpPrice = side === 'Buy' ? entry + diff * rr : entry - diff * rr;
           tpText = tpPrice.toFixed(asset.decimals);
-          note = `E:${entry} | SL:${slPrice} | TP:${tpPrice.toFixed(asset.decimals)}`;
+          note = `${side} E:${entry} | SL:${slPrice} | TP:${tpPrice.toFixed(asset.decimals)}`;
         }
       }
 
@@ -510,7 +539,7 @@
       list.innerHTML = state.trades.map(t => `
         <div class="log-item">
           <div>
-            <strong>${t.asset}</strong> ${t.side} • ${t.lot} Lot (SL ${t.sl})
+            <strong>${t.asset}</strong> <span class="${t.side === 'Sell' ? 'sell' : 'buy'}">${t.side}</span> • ${t.lot} Lot (SL ${t.sl})
             <div class="spec-note" style="margin:2px 0 0;">${t.note || '-'}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -578,6 +607,7 @@
 
     renderAssets();
     renderPresets();
+    setManualSide(state.manualSide || 'Buy');
     setCalcMode(state.mode || 'pts');
     renderJournal();
     renderChat();
