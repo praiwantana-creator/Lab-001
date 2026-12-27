@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Labs001 Hub" />
+  <title>Labs001 AI Trade Hub</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #111114;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --green: #16a34a;
+      --red: #dc2626;
+      --pill: #e9e9ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0b0e;
+        --card: #18181d;
+        --text: #f5f5f7;
+        --muted: #98989f;
+        --line: #2c2c34;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --green: #22c55e;
+        --red: #ef4444;
+        --pill: #26262e;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+      padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    main { max-width: 640px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .section-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; }
+    .assets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .asset-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .asset-btn span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .asset-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .spec-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--pill);
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented button.active { background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--pill);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .kpi { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+    .kpi .l { font-size: 11px; color: var(--muted); }
+    .kpi .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .buy { color: var(--green); }
+    .sell { color: var(--red); }
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-win { border: 0; border-radius: 11px; background: var(--green); color: #fff; padding: 11px; font-weight: 600; cursor: pointer; }
+    .btn-loss { border: 0; border-radius: 11px; background: var(--red); color: #fff; padding: 11px; font-weight: 600; cursor: pointer; }
+    .btn-ghost { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 12px; cursor: pointer; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .log-item:last-child { border-bottom: 0; }
+    .chat-box { display: grid; gap: 8px; max-height: 360px; overflow-y: auto; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+    .msg.user { background: var(--accent); color: #fff; justify-self: end; max-width: 85%; }
+    .msg.ai { background: var(--bg); border: 1px solid var(--line); justify-self: start; max-width: 92%; }
+    .tabbar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
+      z-index: 30;
+    }
+    .tabbar button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .tabbar button.active { color: var(--accent); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Labs001 AI Trade Hub</h1>
+    <p>FundingPips 1-Step $100K • Risk $200 • RR 1:1.5 • Trailing EOD 3%</p>
+  </header>
+
+  <main>
+    <!-- TAB 1: CALCULATOR -->
+    <section id="tab-calc">
+      <div class="card">
+        <p class="section-title">เลือกสินทรัพย์เทรด (7 สินทรัพย์)</p>
+        <div class="assets" id="assetGrid"></div>
+        <div class="spec-note" id="specNote"></div>
+      </div>
+
+      <div class="card">
+        <div class="segmented">
+          <button id="modePtsBtn" class="active" onclick="setCalcMode('pts')">นับระยะจุดเอง</button>
+          <button id="modePriceBtn" onclick="setCalcMode('price')">กรอกราคาเข้า (Price)</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>ความเสี่ยงต่อไม้ ($)</label>
+            <input type="number" id="riskInput" value="200" min="10" step="10" oninput="recalc()" />
+          </div>
+          <div>
+            <label>RR Ratio (1 : X)</label>
+            <input type="number" id="rrInput" value="1.5" min="0.5" step="0.25" oninput="recalc()" />
+          </div>
+        </div>
+
+        <div id="ptsPanel">
+          <label>ระยะ Stop Loss (จุด / Points)</label>
+          <input type="number" id="slPtsInput" value="400" min="1" step="1" oninput="recalc()" />
+          <div class="presets" id="slPresets" style="margin-top:8px;"></div>
+        </div>
+
+        <div id="pricePanel" class="hidden">
+          <div class="row">
+            <div>
+              <label>ราคาเข้า (Entry Price)</label>
+              <input type="number" id="entryInput" step="any" placeholder="เช่น 2650.00" oninput="recalc()" />
+            </div>
+            <div>
+              <label>ราคา Stop Loss (SL Price)</label>
+              <input type="number" id="slPriceInput" step="any" placeholder="เช่น 2645.00" oninput="recalc()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="kpi"><div class="l">ทิศทาง / ระยะ SL</div><div class="v" id="outDirSl">-</div></div>
+          <div class="kpi"><div class="l">Lot Size แนะนำ</div><div class="v" id="outLot">-</div></div>
+          <div class="kpi"><div class="l">ราคา TP / ระยะ TP</div><div class="v" id="outTp">-</div></div>
+          <div class="kpi"><div class="l">ความเสี่ยง / เป้ากำไร</div><div class="v" id="outMoney">-</div></div>
+        </div>
+
+        <button class="btn-primary" onclick="sendToJournal()">บันทึกเข้า Journal</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: JOURNAL -->
+    <section id="tab-journal" class="hidden">
+      <div class="card">
+        <div class="result-grid" style="margin-top:0;">
+          <div class="kpi"><div class="l">Balance</div><div class="v" id="kpiBalance">$100,000</div></div>
+          <div class="kpi"><div class="l">High Watermark (HWM)</div><div class="v" id="kpiHwm">$100,000</div></div>
+          <div class="kpi"><div class="l">Trailing EOD Max Loss</div><div class="v sell" id="kpiFloor">$97,000</div></div>
+          <div class="kpi"><div class="l">เหลืออีกถึงเป้า $105K</div><div class="v buy" id="kpiLeft">$5,000</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-title">บันทึกผลไม้ล่าสุด</p>
+        <div class="row">
+          <div>
+            <label>สินทรัพย์</label>
+            <select id="jAsset"></select>
+          </div>
+          <div>
+            <label>ฝั่ง</label>
+            <select id="jSide">
+              <option value="Buy">Buy</option>
+              <option value="Sell">Sell</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>SL (จุด)</label>
+            <input type="number" id="jSl" value="400" />
+          </div>
+          <div>
+            <label>Lot Size</label>
+            <input type="number" id="jLot" value="0.50" step="0.01" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>หมายเหตุ / Entry-SL-TP</label>
+          <input type="text" id="jNote" placeholder="เช่น Break & Retest H1" />
+        </div>
+        <div class="btn-row">
+          <button class="btn-win" onclick="addTrade(true)">ชนะ (+$300)</button>
+          <button class="btn-loss" onclick="addTrade(false)">แพ้ (-$200)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <p class="section-title" style="margin:0;">ประวัติการเทรด</p>
+          <button class="btn-ghost" onclick="resetJournal()">รีเซ็ตพอร์ต</button>
+        </div>
+        <div id="tradeList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI COACH -->
+    <section id="tab-ai" class="hidden">
+      <div class="card">
+        <p class="section-title">โค้ช AI (อ่านข้อมูลพอร์ตจาก Journal อัตโนมัติ)</p>
+        <div style="margin-bottom:10px;">
+          <label>Gemini API Key (เก็บในเครื่อง)</label>
+          <input type="password" id="apiKeyInput" placeholder="AIza..." onchange="saveApiKey()" />
+        </div>
+        <div class="presets">
+          <button class="chip" onclick="askCoach('วิเคราะห์สถานะพอร์ต Labs001 ปัจจุบันและระยะห่างจาก Trailing EOD')">วิเคราะห์พอร์ต</button>
+          <button class="chip" onclick="askCoach('แนะนำความเสี่ยงและวินัยสำหรับไม้ถัดไป')">แนะนำไม้ถัดไป</button>
+          <button class="chip" onclick="askCoach('สรุปจุดอ่อนจาก 5 ไม้ล่าสุด')">ทบทวนวินัย</button>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="chatInput" placeholder="พิมพ์คำถามให้โค้ช AI..." onkeydown="if(event.key==='Enter') sendCustomCoach()" />
+          <button class="btn-primary" style="width:auto;margin-top:0;padding:0 16px;" onclick="sendCustomCoach()">ส่ง</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button id="nav-calc" class="active" onclick="switchTab('calc')">คำนวณ SL/Lot</button>
+    <button id="nav-journal" onclick="switchTab('journal')">บันทึกเทรด</button>
+    <button id="nav-ai" onclick="switchTab('ai')">โค้ช AI</button>
+  </nav>
+
+  <script>
+    const ASSETS = [
+      { id: 'XAUUSD', sub: 'ทองคำ', valPerPt: 1.0, pipPts: 10, decimals: 2, presets: [200, 400, 500, 800, 1000], note: '1.00 Lot ≈ $1.00/จุด ($10/pip)' },
+      { id: 'US100', sub: 'NAS100', valPerPt: 1.0, pipPts: 10, decimals: 2, presets: [20, 40, 50, 100, 200], note: '1.00 Lot ≈ $1.00/จุด (อ้างอิง Contract Size 1)' },
+      { id: 'EURUSD', sub: 'EU', valPerPt: 1.0, pipPts: 10, decimals: 5, presets: [50, 100, 150, 200, 300], note: '1.00 Lot = $1.00/จุด ($10/pip)' },
+      { id: 'GBPUSD', sub: 'GU', valPerPt: 1.0, pipPts: 10, decimals: 5, presets: [50, 100, 150, 200, 300], note: '1.00 Lot = $1.00/จุด ($10/pip)' },
+      { id: 'USDJPY', sub: 'UJ', valPerPt: 0.65, pipPts: 10, decimals: 3, presets: [80, 100, 120, 150, 200], note: '1.00 Lot ≈ $0.65/จุด (อ้างอิงเรท JPY โดยประมาณ)' },
+      { id: 'GBPJPY', sub: 'GJ', valPerPt: 0.65, pipPts: 10, decimals: 3, presets: [80, 100, 120, 150, 200], note: '1.00 Lot ≈ $0.65/จุด (อ้างอิงเรท JPY โดยประมาณ)' },
+      { id: 'EURJPY', sub: 'EJ', valPerPt: 0.65, pipPts: 10, decimals: 3, presets: [80, 100, 120, 150, 200], note: '1.00 Lot ≈ $0.65/จุด (อ้างอิงเรท JPY โดยประมาณ)' },
+    ];
+
+    const STORE_KEY = 'labs001_trade_hub_v1';
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
+      assetId: 'XAUUSD',
+      mode: 'pts',
+      balance: 100000,
+      hwm: 100000,
+      trades: [],
+      chats: [{ role: 'ai', text: 'พร้อมช่วยตรวจความเสี่ยงและทบทวนพอร์ต Labs001 ครับ' }],
+      apiKey: ''
+    };
+
+    let lastCalc = { side: 'Buy', slPts: 400, lot: 0.5, note: '' };
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+      ['calc', 'journal', 'ai'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'journal') renderJournal();
+      if (tab === 'ai') renderChat();
+    }
+
+    function setCalcMode(mode) {
+      state.mode = mode;
+      document.getElementById('modePtsBtn').classList.toggle('active', mode === 'pts');
+      document.getElementById('modePriceBtn').classList.toggle('active', mode === 'price');
+      document.getElementById('ptsPanel').classList.toggle('hidden', mode !== 'pts');
+      document.getElementById('pricePanel').classList.toggle('hidden', mode !== 'price');
+      saveState();
+      recalc();
+    }
+
+    function renderAssets() {
+      const grid = document.getElementById('assetGrid');
+      const sel = document.getElementById('jAsset');
+      grid.innerHTML = '';
+      sel.innerHTML = '';
+      ASSETS.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'asset-btn' + (a.id === state.assetId ? ' active' : '');
+        btn.innerHTML = `${a.id}<span>${a.sub}</span>`;
+        btn.onclick = () => {
+          state.assetId = a.id;
+          saveState();
+          renderAssets();
+          renderPresets();
+          recalc();
+        };
+        grid.appendChild(btn);
+
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.id;
+        if (a.id === state.assetId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderPresets() {
+      const asset = ASSETS.find(a => a.id === state.assetId);
+      document.getElementById('specNote').textContent = 'สเปก: ' + asset.note;
+      const box = document.getElementById('slPresets');
+      box.innerHTML = '';
+      asset.presets.forEach(pts => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = `${pts} จุด (${(pts / asset.pipPts).toFixed(1)} pip)`;
+        chip.onclick = () => {
+          document.getElementById('slPtsInput').value = pts;
+          recalc();
+        };
+        box.appendChild(chip);
+      });
+    }
+
+    function recalc() {
+      const asset = ASSETS.find(a => a.id === state.assetId);
+      const risk = Math.max(1, Number(document.getElementById('riskInput').value) || 200);
+      const rr = Math.max(0.1, Number(document.getElementById('rrInput').value) || 1.5);
+      const reward = risk * rr;
+
+      let side = 'Buy';
+      let slPts = Math.max(1, Number(document.getElementById('slPtsInput').value) || 1);
+      let tpText = `${(slPts * rr).toFixed(0)} จุด`;
+      let note = '';
+
+      if (state.mode === 'price') {
+        const entry = Number(document.getElementById('entryInput').value);
+        const slPrice = Number(document.getElementById('slPriceInput').value);
+        if (entry > 0 && slPrice > 0 && entry !== slPrice) {
+          side = entry > slPrice ? 'Buy' : 'Sell';
+          const diff = Math.abs(entry - slPrice);
+          const scale = Math.pow(10, asset.decimals);
+          slPts = Math.max(1, diff * scale);
+          const tpPrice = side === 'Buy' ? entry + diff * rr : entry - diff * rr;
+          tpText = tpPrice.toFixed(asset.decimals);
+          note = `E:${entry} | SL:${slPrice} | TP:${tpPrice.toFixed(asset.decimals)}`;
+        }
+      }
+
+      const lot = risk / (slPts * asset.valPerPt);
+      const dirEl = document.getElementById('outDirSl');
+      dirEl.className = 'v ' + (side === 'Buy' ? 'buy' : 'sell');
+      dirEl.textContent = `${side.toUpperCase()} • ${slPts.toFixed(0)} pts`;
+      document.getElementById('outLot').textContent = lot.toFixed(2) + ' Lot';
+      document.getElementById('outTp').textContent = tpText;
+      document.getElementById('outMoney').textContent = `-$${risk.toFixed(0)} / +$${reward.toFixed(0)}`;
+      lastCalc = { side, slPts: Number(slPts.toFixed(0)), lot: Number(lot.toFixed(2)), note };
+    }
+
+    function sendToJournal() {
+      document.getElementById('jAsset').value = state.assetId;
+      document.getElementById('jSide').value = lastCalc.side;
+      document.getElementById('jSl').value = lastCalc.slPts;
+      document.getElementById('jLot').value = lastCalc.lot;
+      if (lastCalc.note) document.getElementById('jNote').value = lastCalc.note;
+      switchTab('journal');
+    }
+
+    function addTrade(isWin) {
+      const risk = Math.max(1, Number(document.getElementById('riskInput').value) || 200);
+      const rr = Math.max(0.1, Number(document.getElementById('rrInput').value) || 1.5);
+      const pnl = isWin ? risk * rr : -risk;
+      state.balance = Number((state.balance + pnl).toFixed(2));
+      if (state.balance > state.hwm) state.hwm = state.balance;
+      state.trades.unshift({
+        id: Date.now(),
+        asset: document.getElementById('jAsset').value,
+        side: document.getElementById('jSide').value,
+        sl: document.getElementById('jSl').value,
+        lot: document.getElementById('jLot').value,
+        note: document.getElementById('jNote').value,
+        pnl
+      });
+      document.getElementById('jNote').value = '';
+      saveState();
+      renderJournal();
+    }
+
+    function deleteTrade(id) {
+      const t = state.trades.find(x => x.id === id);
+      if (!t) return;
+      state.balance = Number((state.balance - t.pnl).toFixed(2));
+      state.trades = state.trades.filter(x => x.id !== id);
+      state.hwm = state.trades.reduce((max, x) => Math.max(max, 100000), 100000);
+      let run = 100000;
+      [...state.trades].reverse().forEach(x => { run += x.pnl; if (run > state.hwm) state.hwm = run; });
+      saveState();
+      renderJournal();
+    }
+
+    function resetJournal() {
+      state.balance = 100000;
+      state.hwm = 100000;
+      state.trades = [];
+      saveState();
+      renderJournal();
+    }
+
+    function renderJournal() {
+      const floor = state.hwm - 3000;
+      const left = Math.max(0, 105000 - state.balance);
+      document.getElementById('kpiBalance').textContent = '$' + state.balance.toLocaleString();
+      document.getElementById('kpiHwm').textContent = '$' + state.hwm.toLocaleString();
+      document.getElementById('kpiFloor').textContent = '$' + floor.toLocaleString();
+      document.getElementById('kpiLeft').textContent = '$' + left.toLocaleString();
+
+      const list = document.getElementById('tradeList');
+      if (!state.trades.length) {
+        list.innerHTML = '<div class="spec-note">ยังไม่มีบันทึกการเทรด</div>';
+        return;
+      }
+      list.innerHTML = state.trades.map(t => `
+        <div class="log-item">
+          <div>
+            <strong>${t.asset}</strong> ${t.side} • ${t.lot} Lot (SL ${t.sl})
+            <div class="spec-note" style="margin:2px 0 0;">${t.note || '-'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="${t.pnl >= 0 ? 'buy' : 'sell'}" style="font-weight:700;">${t.pnl >= 0 ? '+' : ''}$${t.pnl}</span>
+            <button class="btn-ghost" onclick="deleteTrade(${t.id})">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      saveState();
+    }
+
+    function renderChat() {
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      const box = document.getElementById('chatBox');
+      box.innerHTML = state.chats.map(m => `<div class="msg ${m.role}">${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCustomCoach() {
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      askCoach(text);
+    }
+
+    async function askCoach(prompt) {
+      state.chats.push({ role: 'user', text: prompt });
+      renderChat();
+
+      const floor = state.hwm - 3000;
+      const recent = state.trades.slice(0, 5).map(t => `${t.asset} ${t.side} ${t.pnl >= 0 ? '+' : ''}${t.pnl}`).join(', ') || 'ไม่มี';
+      const context = `Labs001 $100K | Balance: $${state.balance} | HWM: $${state.hwm} | Trailing EOD Floor: $${floor} | Target: $105,000 | Recent: ${recent}`;
+
+      if (!state.apiKey) {
+        const buffer = state.balance - floor;
+        const reply = `สรุปจากข้อมูลในเครื่อง (${context})\n- กันชนเหนือ Trailing EOD: $${buffer.toFixed(0)}\n- คำแนะนำ: คุมความเสี่ยงไม่เกิน $200/ไม้ และหยุดเทรดทันทีหากแพ้ครบ 2 ไม้ติดกันในวันนั้น (ใส่ Gemini API Key ด้านบนเพื่อรับคำตอบแบบไดนามิก)`;
+        state.chats.push({ role: 'ai', text: reply });
+        saveState();
+        renderChat();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `${context}\n\nคำถาม: ${prompt}\nตอบเป็นภาษาไทย กระชับ เน้นวินัยความเสี่ยง` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่ได้รับคำตอบจาก API';
+        state.chats.push({ role: 'ai', text: reply });
+      } catch (e) {
+        state.chats.push({ role: 'ai', text: 'เชื่อมต่อ Gemini API ไม่สำเร็จ ตรวจสอบ API Key หรืออินเทอร์เน็ต' });
+      }
+      saveState();
+      renderChat();
+    }
+
+    renderAssets();
+    renderPresets();
+    setCalcMode(state.mode || 'pts');
+    renderJournal();
+    renderChat();
+  </script>
+</body>
+</html>
